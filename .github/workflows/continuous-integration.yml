@@ -1,0 +1,85 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dev-container:
+    name: Dev Container
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and test Dev Container
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          noCache: true
+          push: never
+          runCmd: |
+            set -euo pipefail
+
+            require_minimum_version() {
+              name="$1"
+              actual="$2"
+              minimum="$3"
+              if [ -z "$actual" ] || ! dpkg --compare-versions "$actual" ge "$minimum"; then
+                echo "$name $actual is older than required version $minimum." >&2
+                exit 1
+              fi
+            }
+
+            sdk_version="$(dotnet --version)"
+            runtime_version="$(dotnet --list-runtimes | awk '$1 == "Microsoft.NETCore.App" { print $2 }' | sort -V | tail -n 1)"
+            aspnet_version="$(dotnet --list-runtimes | awk '$1 == "Microsoft.AspNetCore.App" { print $2 }' | sort -V | tail -n 1)"
+
+            require_minimum_version ".NET SDK" "$sdk_version" "10.0.405"
+            require_minimum_version ".NET runtime" "$runtime_version" "10.0.16"
+            require_minimum_version "ASP.NET Core runtime" "$aspnet_version" "10.0.16"
+
+            dotnet restore
+            dotnet build --no-restore
+            dotnet publish --no-restore --configuration Release --output /tmp/vscode-remote-try-dotnet-publish
+
+            dotnet run --no-build > /tmp/vscode-remote-try-dotnet.log 2>&1 &
+            app_pid=$!
+            cleanup() {
+              kill "$app_pid" 2>/dev/null || true
+              wait "$app_pid" 2>/dev/null || true
+            }
+            trap cleanup EXIT
+
+            root_response=""
+            for _ in $(seq 1 30); do
+              if root_response="$(curl --fail --silent http://127.0.0.1:5000/)"; then
+                break
+              fi
+              sleep 1
+            done
+
+            if [ "$root_response" != "Hello World!" ]; then
+              cat /tmp/vscode-remote-try-dotnet.log >&2
+              exit 1
+            fi
+
+            weather_response="$(curl --fail --silent --show-error http://127.0.0.1:5000/paris/weather)"
+            printf '%s' "$weather_response" | jq -e '
+              .city == "paris"
+              and .conditions == "Cloudy"
+              and ((.temperature | tonumber) >= 0)
+              and ((.temperature | tonumber) < 40)
+            ' > /dev/null
+
+            echo "Root response: $root_response"
+            echo "Weather response: $weather_response"
+
+            cleanup
+            trap - EXIT
