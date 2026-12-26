@@ -37,9 +37,9 @@ jobs:
               fi
             }
 
-            sdk_version="$(dotnet --version)"
-            runtime_version="$(dotnet --list-runtimes | awk '$1 == "Microsoft.NETCore.App" { print $2 }' | sort -V | tail -n 1)"
-            aspnet_version="$(dotnet --list-runtimes | awk '$1 == "Microsoft.AspNetCore.App" { print $2 }' | sort -V | tail -n 1)"
+            sdk_version="$(dotnet --list-sdks | awk '$1 ~ /^10\.0\./ { print $1 }' | sort -V | tail -n 1)"
+            runtime_version="$(dotnet --list-runtimes | awk '$1 == "Microsoft.NETCore.App" && $2 ~ /^10\.0\./ { print $2 }' | sort -V | tail -n 1)"
+            aspnet_version="$(dotnet --list-runtimes | awk '$1 == "Microsoft.AspNetCore.App" && $2 ~ /^10\.0\./ { print $2 }' | sort -V | tail -n 1)"
 
             require_minimum_version ".NET SDK" "$sdk_version" "10.0.405"
             require_minimum_version ".NET runtime" "$runtime_version" "10.0.16"
