@@ -46,7 +46,11 @@ Follow these steps to open this sample in a container using the VS Code Dev Cont
 ### Toolchain
 
 This sample uses the latest serviced .NET 10 SDK on Ubuntu 24.04 (Noble) and targets `net10.0`.
-The SDK is installed by the official .NET Dev Container Feature. To pick up newly serviced .NET 10 releases when the feature configuration has not changed, run **Dev Containers: Rebuild Container Without Cache**.
+The SDK is installed by the official .NET Dev Container Feature. To pick up newly serviced .NET 10 releases when the feature configuration has not changed:
+
+- In VS Code Dev Containers, run **Dev Containers: Rebuild Container Without Cache**.
+- In GitHub Codespaces, run **Codespaces: Rebuild Container**, then select **Full Rebuild**. See [Rebuilding the container in a codespace](https://docs.github.com/en/codespaces/developing-in-a-codespace/rebuilding-the-container-in-a-codespace).
+
 Run `dotnet build` to compile the project, then `dotnet run` to start the sample.
 The debugger launch path also targets `net10.0`.
 
