@@ -45,7 +45,8 @@ Follow these steps to open this sample in a container using the VS Code Dev Cont
 
 ### Toolchain
 
-This sample uses the .NET 10 SDK on Ubuntu 24.04 (Noble) and targets `net10.0`.
+This sample uses the latest serviced .NET 10 SDK on Ubuntu 24.04 (Noble) and targets `net10.0`.
+The SDK is installed by the official .NET Dev Container Feature so container rebuilds pick up .NET 10 security updates.
 Run `dotnet build` to compile the project, then `dotnet run` to start the sample.
 The debugger launch path also targets `net10.0`.
 
@@ -59,7 +60,7 @@ Some things to try:
    - Open `Program.cs`
    - Try adding some code and check out the language features.
    - Make a spelling mistake and notice it is detected. The [Code Spell Checker](https://marketplace.visualstudio.com/items?itemName=streetsidesoftware.code-spell-checker) extension was automatically installed because it is referenced in `.devcontainer/devcontainer.json`.
-   - Also notice that the [C#](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csharp) extension is installed. Tools are installed in the `mcr.microsoft.com/devcontainers/dotnet` image and Dev Container settings and metadata are automatically picked up from [image labels](https://containers.dev/implementors/reference/#labels).
+   - Also notice that the [C#](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csharp) extension is installed by the official .NET Dev Container Feature.
 
 
 4. **Build, Run, and Debug:**
